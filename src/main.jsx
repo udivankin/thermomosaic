@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { read, openProject } from "./project";
+import {
+  useLayoutEffect,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { PAL, loadPresets, parse } from "./patterns";
 import names from "./names.json";
@@ -26,13 +33,6 @@ const englishColors = [
   "Blue",
   "Purple",
 ];
-function read(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
 const language =
   read("pyssla-language") ||
   (navigator.language.startsWith("ru") ? "ru" : "en");
@@ -46,40 +46,46 @@ function initial(patterns) {
     tool: "pen",
     zoom: 1,
     pitch: 5,
+    printerScale: 100,
     nums: false,
     empty: true,
     set: [],
     so: "p",
     nid: 0,
   };
-  try {
-    const saved = JSON.parse(read("pyssla-mosaic"));
-    if (saved && saved.c.length === saved.w * saved.h) {
-      const migrate = (o) => ({
-        ...o,
-        preset: o.preset ?? Object.hasOwn(names, o.name),
-      });
-      return {
-        ...base,
-        ...migrate(saved),
-        set: (saved.set || []).map(migrate),
-      };
-    }
-  } catch {
-    /* Fall back to the first preset for invalid local data. */
-  }
-  return base;
+  return openProject(base, names);
 }
 function App({ patterns }) {
+  const [project] = useState(() => initial(patterns));
+  const { undo, redo } = project;
   const [lang, setLang] = useState(language),
-    [s, setState] = useState(() => initial(patterns));
+    [s, setState] = useState(project.state);
+  const [saveError, setSaveError] = useState();
+  const print = !!s.sheetsView;
+  const setPrint = (sheetsView) => update({ sheetsView });
   const [side, setSide] = useState(null),
-    [print, setPrint] = useState(false),
     [dialog, open] = useState(null),
     [message, show] = useState("");
-  const timer = useRef(),
-    undo = useRef([]).current,
-    redo = useRef([]).current;
+  const timer = useRef();
+  function newProject(w, h) {
+    project.reset();
+    update({
+      w,
+      h,
+      c: Array(w * h).fill(-1),
+      name: "Новая схема",
+      preset: true,
+      zoom: 1,
+      tool: "pen",
+      set: [],
+      nid: 0,
+      so: "p",
+      sheetsView: false,
+      gal: "Все",
+    });
+    setSide(null);
+    open(null);
+  }
   const t = useCallback((ru, en) => (lang === "ru" ? ru : en), [lang]);
   const translate = (n) => t(n, names[n] ?? n);
   const label = (o) =>
@@ -174,18 +180,9 @@ function App({ patterns }) {
             .map((p) => ({ ...p, name: p.n, preset: true }))
         : [s],
     );
-  useEffect(() => {
-    try {
-      localStorage.setItem("pyssla-mosaic", JSON.stringify(s));
-    } catch {
-      notify(
-        t(
-          "Не удалось сохранить изменения. Скачайте PDF.",
-          "Could not save changes. Download a PDF.",
-        ),
-      );
-    }
-  }, [s, t]);
+  useLayoutEffect(() => {
+    setSaveError(project.save(s));
+  }, [s, project]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = t(
@@ -246,6 +243,7 @@ function App({ patterns }) {
     load,
     select,
     choose,
+    newProject,
     snapshot,
     restore,
     undo,
@@ -307,6 +305,14 @@ function App({ patterns }) {
             <span>{t("Импорт", "Import")}</span>
           </Button>
           <Button
+            data-open-dialog="printer"
+            icon="printer"
+            title={t("Печать", "Print")}
+            onClick={() => open("printer")}
+          >
+            <span>{t("Печать", "Print")}</span>
+          </Button>
+          <Button
             data-open-dialog="exporter"
             className="primary"
             icon="download"
@@ -319,6 +325,24 @@ function App({ patterns }) {
       </header>
       {print ? <Sheets app={app} /> : <Editor app={app} />}
       {dialog && <Dialogs app={app} />}
+      {saveError && (
+        <div className="saveError" role="alert">
+          {saveError === "conflict"
+            ? t(
+                "Проект изменён в другой вкладке. Автосохранение остановлено. Обновите страницу для загрузки последней версии.",
+                "Project changed in another tab. Autosave paused. Reload to see the saved version.",
+              )
+            : saveError === "invalid"
+              ? t(
+                  "Не удалось открыть проект. Создайте новый, чтобы заменить его.",
+                  "Saved project unreadable. Start a new project to replace it.",
+                )
+              : t(
+                  "Не удалось сохранить проект. Проверьте хранилище браузера.",
+                  "Project not saved. Check your browser storage.",
+                )}
+        </div>
+      )}
       <div id="msg" role="status">
         {message}
       </div>

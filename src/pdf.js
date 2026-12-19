@@ -1,10 +1,25 @@
 import { RGB, lum } from "./patterns";
+import { printPages } from "./print";
 import { layout } from "./layout";
-export async function download(S, group, { t, fmt, label, palette: PAL }) {
-  const { M, HH, LAB, HG, area, size, labText, nPages, layoutSingle } = layout(
-    S,
-    label,
-  );
+export async function download(
+  S,
+  group,
+  { t, fmt, label, palette: PAL },
+  direct = false,
+) {
+  const {
+    pitch,
+    correction,
+    M,
+    HH,
+    LAB,
+    HG,
+    area,
+    size,
+    labText,
+    nPages,
+    layoutSingle,
+  } = layout(S, label);
   const enc = new TextEncoder(),
     PT = 72 / 25.4,
     PPM = 10,
@@ -69,8 +84,8 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
     x.font = `400 ${3 * PPM}px ${FN}`;
     x.fillText(
       t(
-        "Печатайте в масштабе 100%. Длина линейки внизу листа должна быть 10 см.",
-        "Print at 100% scale. The ruler at the bottom should measure 10 cm.",
+        `Печатайте в масштабе ${fmt(S.printerScale)}%. Длина линейки внизу листа должна быть 10 см.`,
+        `Print at ${fmt(S.printerScale)}% scale. The ruler at the bottom should measure 10 cm.`,
       ),
       0,
       10 * PPM,
@@ -102,6 +117,7 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
         cy + 3.6 * PPM,
       );
     });
+    if (direct) return { canvas: c, wmm, hmm };
     return { data: await toJpeg(c), w: c.width, h: c.height, wmm, hmm };
   }
   async function labImg(text, wmm) {
@@ -109,10 +125,11 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
     x.fillStyle = "#222";
     x.font = `500 ${2.6 * PPM}px ${FN}`;
     x.fillText(text, 0, 3.3 * PPM);
+    if (direct) return { canvas: c, wmm, hmm: LAB };
     return { data: await toJpeg(c), w: c.width, h: c.height, wmm, hmm: LAB };
   }
   function beadOps(it, c0, c1, r0, r1, gx, gy, H) {
-    const p = S.pitch,
+    const p = pitch,
       Y = (mm) => (H - mm) * PT,
       X = (mm) => mm * PT,
       R = p * 0.47 * PT,
@@ -124,6 +141,18 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
         const v = it.c[y * it.w + q],
           cx = X(gx + (q - c0 + 0.5) * p),
           cy = Y(gy + (y - r0 + 0.5) * p);
+        if (direct) {
+          const x = cx / PT,
+            row = H - cy / PT;
+          if (v < 0 && !S.empty) continue;
+          const empty = v < 0;
+          o += `<circle cx="${x}" cy="${row}" r="${p * (empty ? 0.42 : 0.47)}" fill="${empty ? "none" : PAL[v][2]}" stroke="${empty ? "#ccd1cf" : "#555"}" stroke-width=".15"/>`;
+          if (!empty)
+            o += S.nums
+              ? `<text x="${x}" y="${row + p * 0.18}" text-anchor="middle" font-size="${p * 0.5}" fill="${lum(v) > 150 ? "black" : "white"}">${Number(v) + 1}</text>`
+              : `<circle cx="${x}" cy="${row}" r="${p * 0.16}" fill="white"/>`;
+          continue;
+        }
         if (v < 0) {
           if (S.empty)
             o += `0.8 0.82 0.81 RG 0.3 w ${circ(cx, cy, p * 0.42 * PT)} S\n`;
@@ -146,12 +175,19 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
     const X = (mm) => mm * PT,
       Y = (mm) => (H - mm) * PT,
       ry = H - M - 2;
-    let o = `0 0 0 RG 0.5 w ${f2(X(M))} ${f2(Y(ry))} m ${f2(X(M + 100))} ${f2(Y(ry))} l S\n`;
+    const end = M + 100 * correction;
+    if (direct) {
+      let d = `M${M} ${ry}H${end}`;
+      for (let i = 0; i <= 100; i++)
+        d += `M${M + i * correction} ${ry}v-${i % 10 === 0 ? 3 : i % 5 === 0 ? 2 : 1.1}`;
+      return `<path d="${d}" stroke="black" stroke-width=".15"/><text x="${end + 2}" y="${ry}" font-size="2.5">100 mm</text>`;
+    }
+    let o = `0 0 0 RG 0.5 w ${f2(X(M))} ${f2(Y(ry))} m ${f2(X(end))} ${f2(Y(ry))} l S\n`;
     for (let i = 0; i <= 100; i++) {
       const t = i % 10 === 0 ? 3 : i % 5 === 0 ? 2 : 1.1;
-      o += `${i % 10 === 0 ? "0.5" : "0.25"} w ${f2(X(M + i))} ${f2(Y(ry))} m ${f2(X(M + i))} ${f2(Y(ry - t))} l S\n`;
+      o += `${i % 10 === 0 ? "0.5" : "0.25"} w ${f2(X(M + i * correction))} ${f2(Y(ry))} m ${f2(X(M + i * correction))} ${f2(Y(ry - t))} l S\n`;
     }
-    o += `0 0 0 rg BT /F1 7 Tf ${f2(X(M + 102))} ${f2(Y(ry) - 1)} Td (100 mm) Tj ET\n`;
+    o += `0 0 0 rg BT /F1 7 Tf ${f2(X(end + 2))} ${f2(Y(ry) - 1)} Td (100 mm) Tj ET\n`;
     o += `0.4 0.4 0.4 rg BT /F1 6 Tf ${f2(X(W - M) - 90)} ${f2(Y(ry) - 1)} Td (PYSSLA ${f2(S.pitch)} mm / bead) Tj ET\n`;
     return o;
   }
@@ -225,14 +261,14 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
 
   async function buildSingle() {
     const L = layoutSingle(),
-      p = S.pitch,
+      p = pitch,
       it = { c: S.c, w: S.w, h: S.h },
       cw = Math.ceil(S.w / L.nx),
       rh = Math.ceil(S.h / L.ny),
       pages = [];
     let k = 0;
     const leg = legendOf([{ it, c0: 0, c1: S.w, r0: 0, r1: S.h }]),
-      sub = `${S.w} × ${S.h} ${t("бусин", "beads")} · ${fmt((S.w * p) / 10)} × ${fmt((S.h * p) / 10)} ${t("см", "cm")} · ${t("шаг", "pitch")} ${fmt(p)} ${t("мм", "mm")}`;
+      sub = `${S.w} × ${S.h} ${t("бусин", "beads")} · ${fmt((S.w * S.pitch) / 10)} × ${fmt((S.h * S.pitch) / 10)} ${t("см", "cm")} · ${t("шаг", "pitch")} ${fmt(S.pitch)} ${t("мм", "mm")}`;
     for (let ty = 0; ty < L.ny; ty++)
       for (let tx = 0; tx < L.nx; tx++) {
         k++;
@@ -256,17 +292,27 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
           X = (mm) => mm * PT,
           Y = (mm) => (H - mm) * PT,
           ns = 5;
-        let o = beadOps(it, c0, c1, r0, r1, gx, gy, H) + `0.45 0.45 0.45 rg\n`;
+        let o =
+          beadOps(it, c0, c1, r0, r1, gx, gy, H) +
+          (direct ? "" : `0.45 0.45 0.45 rg\n`);
         for (let q = c0; q < c1; q++)
           if ((q + 1) % 5 === 0) {
             const t = String(q + 1),
               cx = X(gx + (q - c0 + 0.5) * p);
+            if (direct) {
+              o += `<text x="${cx / PT}" y="${gy - 0.5}" font-size="1.75" text-anchor="middle">${t}</text>`;
+              continue;
+            }
             o += `BT /F1 ${ns} Tf ${f2(cx - (t.length * 0.556 * ns) / 2)} ${f2(Y(gy) + 1.2)} Td (${t}) Tj ET\n`;
           }
         for (let y = r0; y < r1; y++)
           if ((y + 1) % 5 === 0) {
             const t = String(y + 1),
               cy = Y(gy + (y - r0 + 0.5) * p);
+            if (direct) {
+              o += `<text x="${gx - 0.5}" y="${H - cy / PT + 0.6}" font-size="1.75" text-anchor="end">${t}</text>`;
+              continue;
+            }
             o += `BT /F1 ${ns} Tf ${f2(X(gx) - t.length * 0.556 * ns - 1.5)} ${f2(cy - ns * 0.36)} Td (${t}) Tj ET\n`;
           }
         o += rulerOps(L.W, H);
@@ -274,13 +320,12 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
         head.ymm = M;
         pages.push({ W: L.W, H, ops: o, imgs: [head] });
       }
-    return writePDF(pages);
+    return pages;
   }
 
   async function buildSet() {
     const A = area(S.so),
       n = nPages(),
-      p = S.pitch,
       pages = [];
     for (let pg = 0; pg < n; pg++) {
       const items = S.set.filter((i) => i.pg === pg),
@@ -289,7 +334,7 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
         A.aw,
         HH,
         t("Мозаики PYSSLA", "PYSSLA patterns"),
-        `${items.length} ${t("шт.", "pcs")} · ${t("шаг", "pitch")} ${fmt(p)} ${t("мм", "mm")}`,
+        `${items.length} ${t("шт.", "pcs")} · ${t("шаг", "pitch")} ${fmt(S.pitch)} ${t("мм", "mm")}`,
         n > 1 ? `${t("Лист", "Sheet")} ${pg + 1} ${t("из", "of")} ${n}` : "",
         legendOf(parts),
       );
@@ -310,17 +355,19 @@ export async function download(S, group, { t, fmt, label, palette: PAL }) {
       o += rulerOps(A.W, A.H);
       pages.push({ W: A.W, H: A.H, ops: o, imgs });
     }
-    return writePDF(pages);
+    return pages;
   }
 
-  const blob = await (group ? buildSet() : buildSingle());
+  const pages = await (group ? buildSet() : buildSingle());
+  if (direct) return printPages(pages);
+  const blob = await writePDF(pages);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download =
     (group ? t("Лист мозаик", "Pattern sheets") : label(S)).replace(
       /[\\/:*?"<>|]/g,
       "",
-    ) + " — PYSSLA A4.pdf";
+    ) + ` — PYSSLA A4 ${fmt(S.printerScale)}%.pdf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }

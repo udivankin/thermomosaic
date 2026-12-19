@@ -245,7 +245,7 @@ export function Sheets({ app }) {
                         />
                         <div
                           className="ru"
-                          style={box(M, A.H - M - 2, 100, 1)}
+                          style={box(M, A.H - M - 2, 100 * plan.correction, 1)}
                         />
                         {items.map((item) => {
                           const { iw, ih } = size(item);
@@ -268,7 +268,7 @@ export function Sheets({ app }) {
                               </span>
                               <Thumbnail
                                 item={item}
-                                percent={((item.w * s.pitch) / iw) * 100}
+                                percent={((item.w * plan.pitch) / iw) * 100}
                               />
                             </div>
                           );

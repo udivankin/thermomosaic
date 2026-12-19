@@ -1,5 +1,8 @@
 import { trimCells } from "./patterns";
 export function layout(S, label) {
+  // Compensate only physical distances. Keep A4 and the real peg spacing unchanged.
+  const correction = 100 / (S.printerScale || 100),
+    pitch = S.pitch * correction;
   const M = 8,
     HH = 28,
     HG = 3,
@@ -19,7 +22,7 @@ export function layout(S, label) {
     return mctx.measureText(labText(it)).width / 10 + 1;
   }
   function size(it) {
-    const p = S.pitch;
+    const p = pitch;
     return { iw: Math.max(it.w * p, labW(it)), ih: LAB + it.h * p };
   }
   function rectOf(it) {
@@ -141,7 +144,7 @@ export function layout(S, label) {
     return Math.max(1, Math.ceil(n / Math.max(1, Math.floor(wmm / 24))));
   }
   function layoutSingle() {
-    const p = S.pitch,
+    const p = pitch,
       nc = new Set(S.c.filter((v) => v >= 0)).size;
     const o = [
       ["p", 210, 297],
@@ -159,12 +162,17 @@ export function layout(S, label) {
 
   const bad = new Set();
   for (const a of S.set) {
-    if (!fits(a)) bad.add(a.id);
+    const { aw, ah } = area(S.so),
+      { iw, ih } = size(a);
+    if (a.x < 0 || a.y < 0 || a.x + iw > aw + 1e-6 || a.y + ih > ah + 1e-6)
+      bad.add(a.id);
     for (const b of S.set)
       if (a !== b && a.pg === b.pg && hit(rectOf(a), rectOf(b), 0))
         bad.add(a.id);
   }
   return {
+    correction,
+    pitch,
     M,
     HH,
     LAB,

@@ -2,11 +2,13 @@ import { useLayoutEffect, useRef } from "react";
 import { Button } from "./Icon";
 import Importer from "./Importer";
 import { trimCells, resize } from "./patterns";
+import { layout } from "./layout";
 import { download } from "./pdf";
 export function Dialogs({ app }) {
   const {
     s,
     t,
+    fmt,
     dialog,
     edit,
     plan,
@@ -23,19 +25,40 @@ export function Dialogs({ app }) {
     return () => el.close();
   }, []);
   const single = plan.layoutSingle();
+  const direct = dialog === "printer";
+  function calibrate(values) {
+    changeSheets((next) => {
+      Object.assign(next, values);
+      const adjusted = layout(next, app.label);
+      if (adjusted.bad.size) adjusted.autoLayout(next.so);
+    });
+  }
   async function save(group) {
     close();
-    notify(t("Готовлю PDF…", "Creating PDF…"));
+    notify(
+      direct
+        ? t("Подготовка к печати…", "Preparing to print…")
+        : t("Готовлю PDF…", "Creating PDF…"),
+    );
     try {
-      await download(s, group, app);
+      await download(s, group, app, direct);
       notify(
-        t(
-          "PDF скачан. Печатайте в масштабе 100%.",
-          "PDF downloaded. Print at 100% scale.",
-        ),
+        direct
+          ? ""
+          : t(
+              `PDF скачан. Масштаб печати ${fmt(s.printerScale)}%.`,
+              `PDF downloaded. Print at ${fmt(s.printerScale)}%.`,
+            ),
       );
     } catch {
-      notify(t("Не удалось создать PDF", "Could not create PDF"));
+      notify(
+        direct
+          ? t(
+              "Не удалось открыть печать. Скачайте PDF.",
+              "Unable to open print dialog. Download the PDF instead.",
+            )
+          : t("Не удалось создать PDF", "Could not create PDF"),
+      );
     }
   }
   return (
@@ -89,6 +112,48 @@ export function Dialogs({ app }) {
             {t("Очистить листы", "Clear sheets")}
           </button>
           <button onClick={close}>{t("Отмена", "Cancel")}</button>
+        </>
+      )}
+      {dialog === "newProject" && (
+        <>
+          <h2 id="modalHeading">{t("Новый проект", "New project")}</h2>
+          <p>
+            {t(
+              "Текущая схема, листы A4 и история изменений будут заменены.",
+              "This replaces your current pattern, A4 sheets and undo history.",
+            )}
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fields = new FormData(e.currentTarget);
+              app.newProject(Number(fields.get("w")), Number(fields.get("h")));
+            }}
+          >
+            <div className="row">
+              {["w", "h"].map((key) => (
+                <label key={key}>
+                  {key === "w" ? t("Ширина", "Width") : t("Высота", "Height")}
+                  <input
+                    type="number"
+                    name={key}
+                    required
+                    min="1"
+                    max="120"
+                    defaultValue="29"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="row">
+              <button type="button" onClick={close}>
+                {t("Отмена", "Cancel")}
+              </button>
+              <button type="submit" className="primary">
+                {t("Создать", "Create project")}
+              </button>
+            </div>
+          </form>
         </>
       )}
       {dialog === "settings" && (
@@ -145,9 +210,11 @@ export function Dialogs({ app }) {
           </button>
         </>
       )}
-      {dialog === "exporter" && (
+      {(dialog === "exporter" || direct) && (
         <>
-          <h2 id="modalHeading">{t("Экспорт PDF", "Export PDF")}</h2>
+          <h2 id="modalHeading">
+            {direct ? t("Печать", "Print") : t("Экспорт PDF", "Export PDF")}
+          </h2>
           <label className="row">
             {t("Шаг бусины, мм", "Bead spacing, mm")}
             <input
@@ -161,10 +228,7 @@ export function Dialogs({ app }) {
               onBlur={(e) => {
                 const pitch = +e.target.value;
                 if (pitch >= 4 && pitch <= 6 && pitch !== s.pitch)
-                  changeSheets((next, l) => {
-                    next.pitch = pitch;
-                    l.autoLayout(s.so);
-                  });
+                  calibrate({ pitch });
                 else e.target.value = s.pitch;
               }}
             />
@@ -187,12 +251,50 @@ export function Dialogs({ app }) {
             />
             {t("Показывать пустые места", "Show empty cells")}
           </label>
-          <p>
-            {t(
-              "Печатайте на A4 в масштабе 100%. Длина контрольной линейки на бумаге должна быть 10 см.",
-              "Print at 100% scale on A4 paper. The printed ruler should measure 10 cm.",
-            )}
-          </p>
+          <section className="calibration">
+            <label htmlFor="printerScale">
+              {t("Масштаб принтера, %", "Printer scale, %")}
+            </label>
+            <div className="row">
+              {[100, 96].map((scale) => (
+                <button
+                  key={scale}
+                  aria-pressed={scale === s.printerScale}
+                  onClick={() => calibrate({ printerScale: scale })}
+                >
+                  {scale}%
+                </button>
+              ))}
+              <input
+                key={s.printerScale}
+                id="printerScale"
+                type="number"
+                min="75"
+                max="125"
+                step="0.1"
+                defaultValue={s.printerScale}
+                onBlur={(e) => {
+                  if (e.target.value && e.target.validity.valid)
+                    calibrate({ printerScale: +e.target.value });
+                  else e.target.value = s.printerScale;
+                }}
+              />
+            </div>
+            <p>
+              {t(
+                `Укажите масштаб из окна печати. При ${fmt(s.printerScale)}% на A4 контрольная линейка должна быть ровно 100 мм.`,
+                `Match the scale in your print dialog. At ${fmt(s.printerScale)}% on A4, the printed ruler should measure exactly 100 mm.`,
+              )}
+            </p>
+          </section>
+          {!!plan.bad.size && (
+            <p role="alert">
+              {t(
+                "Проверьте расположение схем на листах A4.",
+                "Check the layout on your A4 sheets.",
+              )}
+            </p>
+          )}
           <p>
             {t("Текущая схема", "Current pattern")} · {single.n} × A4 ·{" "}
             {single.o === "p"
@@ -200,22 +302,27 @@ export function Dialogs({ app }) {
               : t("Альбомная", "Landscape")}
           </p>
           <Button
-            id="pdf1"
+            id={direct ? "printPattern" : "pdf1"}
             className={print ? "outline" : "primary"}
-            icon="download"
+            icon={direct ? "printer" : "download"}
             disabled={!app.used.length}
             onClick={() => save(false)}
           >
-            {t("Скачать схему", "Download pattern")}
+            {direct
+              ? t("Печать схемы", "Print pattern")
+              : t("Скачать схему", "Download pattern")}
           </Button>
           <Button
-            id="pdf2"
+            id={direct ? "printSheets" : "pdf2"}
             className={print ? "primary" : "outline"}
-            icon="pages"
+            icon={direct ? "printer" : "pages"}
             disabled={!s.set.length || !!plan.bad.size}
             onClick={() => save(true)}
           >
-            {t("Скачать листы", "Download sheets")} ({plan.nPages()})
+            {direct
+              ? t("Печать листов", "Print sheets")
+              : t("Скачать листы", "Download sheets")}{" "}
+            ({plan.nPages()})
           </Button>
         </>
       )}

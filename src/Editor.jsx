@@ -3,7 +3,7 @@ import { Board } from "./Board";
 import { Button, Icon } from "./Icon";
 const normalize = (s) => s.toLowerCase().replaceAll("ё", "е");
 const Library = memo(function Library({ app }) {
-  const { s, t, patterns, translate, load, side, setSide, open } = app;
+  const { s, t, patterns, translate, side, setSide, open } = app;
   const [query, search] = useState("");
   const groups = [...new Set(patterns.map((p) => p.g))];
   const gal = useRef();
@@ -24,17 +24,8 @@ const Library = memo(function Library({ app }) {
           id="new"
           className="push"
           icon="plus"
-          title={t("Новая схема", "New pattern")}
-          onClick={() => {
-            load({
-              w: 29,
-              h: 29,
-              c: Array(841).fill(-1),
-              name: "Новая схема",
-              preset: true,
-            });
-            open("settings");
-          }}
+          title={t("Новый проект", "New project")}
+          onClick={() => open("newProject")}
         />
         <Button
           className="mobile"
