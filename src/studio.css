@@ -1478,6 +1478,13 @@ nav small {
   padding: 14px;
   margin-top: 18px;
 }
+.calibration summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.calibration[open] summary {
+  margin-bottom: 14px;
+}
 .calibration label {
   margin: 0 0 10px;
   font-weight: 600;

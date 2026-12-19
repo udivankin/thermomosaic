@@ -10,7 +10,9 @@ The editor restores the project and recent undo steps when reopened in the same 
 
 ## Printing at bead size
 
-Choose **Print** or **Export PDF**. Leave bead spacing at the physical peg distance (usually 5 mm). Set **Printer scale** to the percentage your print dialog applies. For a printer locked to 96%, select **96%** in the editor and print at 96% on A4. The app remembers this setting. If printing at actual size, use **100%** in both places.
+Choose **Print** for direct A4 printing or **Export PDF** for a file with the outer margins trimmed to 201.6 × 285.12 mm. This smaller page fits a 96% A4 printable area without changing the bead spacing. Use A4 paper and actual size when available. Leave bead spacing at the physical peg distance (usually 5 mm).
+
+If the driver always applies a fixed reduction even to smaller pages, **Advanced print settings** lets you enter that percentage. This restores full A4 margins and compensates for the reduction. The editor remembers the setting for print and PDF.
 
 Measure the 100 mm ruler on the first print. If it differs, multiply the current editor percentage by the measured length in millimetres and divide by 100. Enter the result in the custom scale field and regenerate the output with the same printer settings.
 

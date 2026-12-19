@@ -1,6 +1,9 @@
 import { RGB, lum } from "./patterns";
 import { printPages } from "./print";
 import { layout } from "./layout";
+// Trim only the outer whitespace. A viewer that fits A4 to a 96% printable
+// area can now place this page at 1:1, without scaling the drawing.
+export const compactPage = (s) => s.printerScale === 100 && !s.fullPage;
 export async function download(
   S,
   group,
@@ -20,6 +23,7 @@ export async function download(
     nPages,
     layoutSingle,
   } = layout(S, label);
+  const compact = !direct && compactPage(S);
   const enc = new TextEncoder(),
     PT = 72 / 25.4,
     PPM = 10,
@@ -202,7 +206,15 @@ export async function download(
       kids = [];
     for (const pg of pages) {
       const names = [];
-      let pre = "";
+      const inset = compact ? 0.02 : 0;
+      const width = pg.W * PT,
+        height = pg.H * PT;
+      const pageWidth = f2(width * (1 - 2 * inset)),
+        pageHeight = f2(height * (1 - 2 * inset));
+      // Translate into the smaller MediaBox with an identity scale.
+      let pre = compact
+        ? `1 0 0 1 ${f2(-width * inset)} ${f2(-height * inset)} cm\n`
+        : "";
       pg.imgs.forEach((im, k) => {
         const id = add([
           `<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`,
@@ -222,7 +234,7 @@ export async function download(
       ]);
       kids.push(
         add([
-          `<< /Type /Page /Parent ${pid} 0 R /MediaBox [0 0 ${f2(pg.W * PT)} ${f2(pg.H * PT)}] /Resources << /Font << /F1 ${font} 0 R >> /XObject << ${names.join(" ")} >> >> /Contents ${ct} 0 R >>`,
+          `<< /Type /Page /Parent ${pid} 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 ${font} 0 R >> /XObject << ${names.join(" ")} >> >> /Contents ${ct} 0 R >>`,
         ]),
       );
     }
@@ -313,7 +325,9 @@ export async function download(
               o += `<text x="${gx - 0.5}" y="${H - cy / PT + 0.6}" font-size="1.75" text-anchor="end">${t}</text>`;
               continue;
             }
-            o += `BT /F1 ${ns} Tf ${f2(X(gx) - t.length * 0.556 * ns - 1.5)} ${f2(cy - ns * 0.36)} Td (${t}) Tj ET\n`;
+            const space = X(gx - (compact ? L.W * 0.02 : 0));
+            const rowFont = Math.min(ns, (space - 1.5) / (t.length * 0.556));
+            o += `BT /F1 ${f2(rowFont)} Tf ${f2(X(gx) - t.length * 0.556 * rowFont - 1.5)} ${f2(cy - rowFont * 0.36)} Td (${t}) Tj ET\n`;
           }
         o += rulerOps(L.W, H);
         head.xmm = M;
@@ -367,7 +381,10 @@ export async function download(
     (group ? t("Лист мозаик", "Pattern sheets") : label(S)).replace(
       /[\\/:*?"<>|]/g,
       "",
-    ) + ` — PYSSLA A4 ${fmt(S.printerScale)}%.pdf`;
+    ) +
+    (compact
+      ? ` — PYSSLA ${t("для A4", "for A4")}.pdf`
+      : ` — PYSSLA A4 ${fmt(S.printerScale)}%.pdf`);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }

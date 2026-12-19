@@ -3,7 +3,7 @@ import { Button } from "./Icon";
 import Importer from "./Importer";
 import { trimCells, resize } from "./patterns";
 import { layout } from "./layout";
-import { download } from "./pdf";
+import { compactPage, download } from "./pdf";
 export function Dialogs({ app }) {
   const {
     s,
@@ -251,7 +251,32 @@ export function Dialogs({ app }) {
             />
             {t("Показывать пустые места", "Show empty cells")}
           </label>
-          <section className="calibration">
+          <p>
+            {!direct && compactPage(s)
+              ? t(
+                  "PDF без лишних полей · 201,6 × 285,12 мм. Печатайте на A4 в натуральную величину. Контрольная линейка должна быть 100 мм.",
+                  "Trimmed PDF · 201.6 × 285.12 mm. Print at actual size on A4. The ruler should measure 100 mm.",
+                )
+              : t(
+                  `Печать на A4 · ${fmt(s.printerScale)}%. Контрольная линейка должна быть 100 мм.`,
+                  `Print on A4 at ${fmt(s.printerScale)}%. The ruler should measure 100 mm.`,
+                )}
+          </p>
+          <details className="calibration">
+            <summary>
+              {t("Дополнительные настройки печати", "Advanced print settings")}
+            </summary>
+            {!direct && s.printerScale === 100 && (
+              <label>
+                <input
+                  id="fullPage"
+                  type="checkbox"
+                  checked={!!s.fullPage}
+                  onChange={(e) => update({ fullPage: e.target.checked })}
+                />
+                {t("Сохранить полные поля A4", "Keep full A4 margins")}
+              </label>
+            )}
             <label htmlFor="printerScale">
               {t("Масштаб принтера, %", "Printer scale, %")}
             </label>
@@ -282,11 +307,11 @@ export function Dialogs({ app }) {
             </div>
             <p>
               {t(
-                `Укажите масштаб из окна печати. При ${fmt(s.printerScale)}% на A4 контрольная линейка должна быть ровно 100 мм.`,
-                `Match the scale in your print dialog. At ${fmt(s.printerScale)}% on A4, the printed ruler should measure exactly 100 mm.`,
+                "Если принтер всё равно уменьшает рисунок, укажите его масштаб. Коррекция использует полный лист A4.",
+                "If your printer still shrinks the pattern, enter its scale. Compensation uses a full A4 page.",
               )}
             </p>
-          </section>
+          </details>
           {!!plan.bad.size && (
             <p role="alert">
               {t(

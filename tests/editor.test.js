@@ -116,11 +116,14 @@ test("arrange A4 sheets and download both PDF formats", async () => {
       page.waitForEvent("download", { timeout: 20000 }),
       click("#" + id),
     ]);
-    expect(
-      await Bun.file(await file.path())
-        .slice(0, 5)
-        .text(),
-    ).toBe("%PDF-");
+    const raw = Buffer.from(await Bun.file(await file.path()).bytes()).toString(
+      "latin1",
+    );
+    expect(raw.startsWith("%PDF-")).toBe(true);
+    checkPage(raw, 0.96);
+    const ops = pdfOperators(raw);
+    expect(ops.startsWith("1 0 0 1 -")).toBe(true);
+    checkDimensions(ops, 1);
   }
 }, 50000);
 test("a reopened project keeps edits, sheets and undo until New project is confirmed", async () => {
@@ -169,6 +172,7 @@ test("a stale tab cannot overwrite newer edits", async () => {
 test("96% printer correction preserves 5 mm spacing and a 100 mm ruler in PDFs and direct print", async () => {
   await click("#add");
   await click("[data-open-dialog=printer]");
+  await click(".calibration summary");
   await click(".calibration button:nth-child(2)");
   await page.evaluate(() => {
     const proto = HTMLIFrameElement.prototype;
@@ -212,20 +216,41 @@ test("96% printer correction preserves 5 mm spacing and a 100 mm ruler in PDFs a
     ]);
     const pdf = await Bun.file(await file.path()).bytes();
     const raw = Buffer.from(pdf).toString("latin1");
-    const stream = /\/Filter \/FlateDecode >>\nstream\n/.exec(raw);
-    const start = stream.index + stream[0].length;
-    const ops = new TextDecoder().decode(
-      inflateSync(pdf.slice(start, raw.indexOf("\nendstream", start))),
-    );
-    const line = ops.match(
-      /0 0 0 RG 0.5 w ([\d.]+) [\d.]+ m ([\d.]+) [\d.]+ l S/,
-    );
-    expect((((+line[2] - line[1]) * 25.4) / 72) * 0.96).toBeCloseTo(100, 2);
-    const centers = [
-      ...ops.matchAll(
-        /[\d.]+ [\d.]+ m (?:[\d.]+ ){4}([\d.]+) [^\n]+? c h [BS]/g,
-      ),
-    ].map((m) => Number(m[1]));
-    expect((((centers[1] - centers[0]) * 25.4) / 72) * 0.96).toBeCloseTo(5, 2);
+    checkPage(raw, 1);
+    checkDimensions(pdfOperators(raw), 0.96);
   }
 }, 30000);
+
+function checkPage(raw, ratio) {
+  const box = raw.match(/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/);
+  const [short, long] = box
+    .slice(1)
+    .map((n) => (Number(n) * 25.4) / 72)
+    .sort((a, b) => a - b);
+  expect(short).toBeCloseTo(210 * ratio, 2);
+  expect(long).toBeCloseTo(297 * ratio, 2);
+}
+function pdfOperators(raw) {
+  const stream = /\/Filter \/FlateDecode >>\nstream\n/.exec(raw);
+  const start = stream.index + stream[0].length;
+  const ops = new TextDecoder().decode(
+    inflateSync(
+      Buffer.from(raw, "latin1").slice(
+        start,
+        raw.indexOf("\nendstream", start),
+      ),
+    ),
+  );
+
+  return ops;
+}
+function checkDimensions(ops, ratio) {
+  const line = ops.match(
+    /0 0 0 RG 0.5 w ([\d.]+) [\d.]+ m ([\d.]+) [\d.]+ l S/,
+  );
+  expect((((+line[2] - line[1]) * 25.4) / 72) * ratio).toBeCloseTo(100, 2);
+  const centers = [
+    ...ops.matchAll(/[\d.]+ [\d.]+ m (?:[\d.]+ ){4}([\d.]+) [^\n]+? c h [BS]/g),
+  ].map((m) => Number(m[1]));
+  expect((((centers[1] - centers[0]) * 25.4) / 72) * ratio).toBeCloseTo(5, 2);
+}
