@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thermomosaic Trace"
+  short_description: "Trace bead grids and review them against references"
+  default_prompt: "Use $thermomosaic-trace to recover this pattern from its reference and check each bead against the original."

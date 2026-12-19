@@ -1,0 +1,562 @@
+[
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Ёлка",
+  "file": "trees-and-ornaments/tree.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Ёлка ярусами",
+  "file": "trees-and-ornaments/tiered-tree.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Ёлка простая",
+  "file": "trees-and-ornaments/simple-tree.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Шар",
+  "file": "trees-and-ornaments/bauble.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Шар с волной",
+  "file": "trees-and-ornaments/bauble-wave.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Шар синий",
+  "file": "trees-and-ornaments/bauble-blue.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Шар зелёный",
+  "file": "trees-and-ornaments/bauble-green.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Звезда",
+  "file": "trees-and-ornaments/star.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Звезда-солнце",
+  "file": "trees-and-ornaments/sun-star.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Колокольчик",
+  "file": "trees-and-ornaments/bell.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Свеча с остролистом",
+  "file": "trees-and-ornaments/candle-with-holly.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Свечи Адвента",
+  "file": "trees-and-ornaments/advent-candles.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Венок",
+  "file": "trees-and-ornaments/wreath.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Шар с узором",
+  "file": "trees-and-ornaments/bauble-pattern.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Шар в клетку",
+  "file": "trees-and-ornaments/bauble-checkered.png"
+ },
+ {
+  "group": "Ёлки и игрушки",
+  "name": "Свеча",
+  "file": "trees-and-ornaments/candle.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Дед Мороз",
+  "file": "characters/father-frost.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Санта",
+  "file": "characters/santa.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Санта в полный рост",
+  "file": "characters/santa-full-body.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Снеговик",
+  "file": "characters/snowman.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Снеговик с руками",
+  "file": "characters/snowman-with-arms.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Пряник",
+  "file": "characters/gingerbread-man.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Ангел",
+  "file": "characters/angel.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Гном",
+  "file": "characters/gnome.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Гном с бородой",
+  "file": "characters/gnome-with-beard.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Зелёный ворчун",
+  "file": "characters/green-grump.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Ворчун-мини",
+  "file": "characters/green-grump-mini.png"
+ },
+ {
+  "group": "Персонажи",
+  "name": "Пингвин в шапке",
+  "file": "characters/penguin-in-hat.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Олень",
+  "file": "animals-and-birds/reindeer.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Олень с румянцем",
+  "file": "animals-and-birds/reindeer-rosy-cheeks.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Олень на ножках",
+  "file": "animals-and-birds/reindeer-standing.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Олень с красным носом",
+  "file": "animals-and-birds/reindeer-red-nose.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Пингвин",
+  "file": "animals-and-birds/penguin.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Сова",
+  "file": "animals-and-birds/owl.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Лошадка",
+  "file": "animals-and-birds/horse.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Рождественский козёл",
+  "file": "animals-and-birds/yule-goat.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Птичка",
+  "file": "animals-and-birds/bird.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Овечка",
+  "file": "animals-and-birds/sheep.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Лиса",
+  "file": "animals-and-birds/fox.png"
+ },
+ {
+  "group": "Звери и птицы",
+  "name": "Свинка",
+  "file": "animals-and-birds/pig.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Снежинка",
+  "file": "winter/snowflake.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Снежинка синяя",
+  "file": "winter/snowflake-blue.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Варежка",
+  "file": "winter/mitten.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Варежки",
+  "file": "winter/mittens.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Носок",
+  "file": "winter/stocking.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Шапка",
+  "file": "winter/hat.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Свитер",
+  "file": "winter/sweater.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Домик",
+  "file": "winter/house.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Сани",
+  "file": "winter/sleigh.png"
+ },
+ {
+  "group": "Зима",
+  "name": "Фонарь",
+  "file": "winter/lantern.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Подарок",
+  "file": "gifts-and-sweets/gift.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Подарок зелёный",
+  "file": "gifts-and-sweets/gift-green.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Подарок красный",
+  "file": "gifts-and-sweets/gift-red.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Подарок с бантом",
+  "file": "gifts-and-sweets/gift-with-bow.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Леденец",
+  "file": "gifts-and-sweets/candy-cane.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Леденец зелёный",
+  "file": "gifts-and-sweets/candy-cane-green.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Пряничное сердце",
+  "file": "gifts-and-sweets/gingerbread-heart.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Сердце",
+  "file": "gifts-and-sweets/heart.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Пудинг",
+  "file": "gifts-and-sweets/pudding.png"
+ },
+ {
+  "group": "Подарки и сладости",
+  "name": "Пряничный домик",
+  "file": "gifts-and-sweets/gingerbread-house.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Вифлеемская звезда",
+  "file": "nativity/star-of-bethlehem.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Мария",
+  "file": "nativity/mary.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Иосиф",
+  "file": "nativity/joseph.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Младенец в яслях",
+  "file": "nativity/baby-in-manger.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Пастух",
+  "file": "nativity/shepherd.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Король в красном",
+  "file": "nativity/king-in-red.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Король в зелёном",
+  "file": "nativity/king-in-green.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Король в фиолетовом",
+  "file": "nativity/king-in-purple.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Ослик",
+  "file": "nativity/donkey.png"
+ },
+ {
+  "group": "Вертеп",
+  "name": "Верблюд",
+  "file": "nativity/camel.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Куропатка на груше",
+  "file": "twelve-days-of-christmas/partridge-in-pear-tree.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Две горлицы",
+  "file": "twelve-days-of-christmas/two-turtle-doves.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Курочка",
+  "file": "twelve-days-of-christmas/hen.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Синяя птичка",
+  "file": "twelve-days-of-christmas/bluebird.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Золотые кольца",
+  "file": "twelve-days-of-christmas/gold-rings.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Гусыня в гнезде",
+  "file": "twelve-days-of-christmas/goose-in-nest.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Лебедь",
+  "file": "twelve-days-of-christmas/swan.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Доярка",
+  "file": "twelve-days-of-christmas/milkmaid.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Танцующая дама",
+  "file": "twelve-days-of-christmas/dancing-lady.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Прыгающий лорд",
+  "file": "twelve-days-of-christmas/leaping-lord.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Волынщик",
+  "file": "twelve-days-of-christmas/piper.png"
+ },
+ {
+  "group": "12 дней Рождества",
+  "name": "Барабанщик",
+  "file": "twelve-days-of-christmas/drummer.png"
+ },
+ {
+  "group": "В рамке",
+  "name": "Шар в круге",
+  "file": "framed/bauble-in-circle.png"
+ },
+ {
+  "group": "В рамке",
+  "name": "Снежинка в ромбе",
+  "file": "framed/snowflake-in-diamond.png"
+ },
+ {
+  "group": "В рамке",
+  "name": "Подарок в рамке",
+  "file": "framed/gift-in-frame.png"
+ },
+ {
+  "group": "В рамке",
+  "name": "Снеговик в рамке",
+  "file": "framed/snowman-in-frame.png"
+ },
+ {
+  "group": "В рамке",
+  "name": "Леденец в венке",
+  "file": "framed/candy-cane-in-wreath.png"
+ },
+ {
+  "group": "В рамке",
+  "name": "Домик в рамке",
+  "file": "framed/house-in-frame.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Закат у озера",
+  "file": "landscapes/afterglow.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Фудзи весной",
+  "file": "landscapes/fuji.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Лунная избушка",
+  "file": "landscapes/cabin.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Маяк и парус",
+  "file": "landscapes/beacon.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Вечер в пустыне",
+  "file": "landscapes/sonora.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Северное сияние",
+  "file": "landscapes/aurora.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Синие купола",
+  "file": "landscapes/island.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Воздушный шар",
+  "file": "landscapes/balloon.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Вечерний город",
+  "file": "landscapes/skyline.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Мельница и тюльпаны",
+  "file": "landscapes/windmill.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Кольца Сатурна",
+  "file": "landscapes/saturn.png"
+ },
+ {
+  "group": "Пейзажи",
+  "name": "Коралловый риф",
+  "file": "landscapes/reef.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Махаон",
+  "file": "nature/swallowtail.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Лунная моль",
+  "file": "nature/luna.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Полярная сова",
+  "file": "nature/owl-night.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Лисья маска",
+  "file": "nature/kitsune.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Лотос",
+  "file": "nature/bloom.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Драгоценный жук",
+  "file": "nature/cicada.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Тигр",
+  "file": "nature/tiger.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Земляника",
+  "file": "nature/strawberry.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Мухомор",
+  "file": "nature/toadstool.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Лягушка на листе",
+  "file": "nature/frog.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Анютины глазки",
+  "file": "nature/pansy.png"
+ },
+ {
+  "group": "Живая природа",
+  "name": "Ночная мышь",
+  "file": "nature/bat.png"
+ }
+]

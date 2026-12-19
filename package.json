@@ -1,0 +1,22 @@
+{
+  "name": "thermomosaic",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "bun": "1.5.x"
+  },
+  "scripts": {
+    "dev": "bun --watch tools/serve.js",
+    "build": "bun tools/build.js",
+    "test:e2e": "bun test tests/editor.test.js",
+    "verify": "bun lint src tests tools && bun fmt --check src tests tools && bun test && bun run build"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.0"
+  }
+}
