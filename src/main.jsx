@@ -201,6 +201,33 @@ function App({ patterns }) {
     media.addEventListener("change", clear);
     return () => media.removeEventListener("change", clear);
   }, []);
+  // Holding Option (Alt) turns the pointer into a remover: the eraser in the
+  // editor, and click-to-remove on A4 sheets. Pointer events resync the state
+  // in case the key was released while the window was out of focus.
+  const [alt, setAlt] = useState(false);
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key !== "Alt") return;
+      setAlt(e.type === "keydown");
+      // Keep Windows browsers from moving focus to their menu bar.
+      if (!e.target.matches?.("input,textarea,select")) e.preventDefault();
+    };
+    const pointer = (e) => setAlt(e.altKey);
+    const reset = () => setAlt(false);
+    window.addEventListener("keydown", key);
+    window.addEventListener("keyup", key);
+    window.addEventListener("pointermove", pointer, true);
+    window.addEventListener("pointerdown", pointer, true);
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("keyup", key);
+      window.removeEventListener("pointermove", pointer, true);
+      window.removeEventListener("pointerdown", pointer, true);
+      window.removeEventListener("blur", reset);
+    };
+  }, []);
+  const altName = /Mac|iP/.test(navigator.platform) ? "Option" : "Alt";
   useEffect(() => {
     function keys(e) {
       if (dialog || print) return;
@@ -224,6 +251,9 @@ function App({ patterns }) {
   const app = {
     s,
     t,
+    alt: alt && !dialog,
+    altName,
+    tool: alt && !dialog ? "erase" : s.tool,
     patterns,
     label,
     translate,

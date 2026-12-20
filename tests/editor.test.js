@@ -81,6 +81,48 @@ test("draw a stroke, undo, redo and fill", async () => {
   await page.mouse.click(r.x + 10, r.y + 100);
   expect((await state()).c.every((i) => i === 3)).toBe(true);
 }, 15000);
+test("holding Option erases beads with a temporary eraser", async () => {
+  await click("#new");
+  await click("#newProject .primary");
+  await click('#pal [data-i="3"]');
+  const r = await page.locator("#cv").boundingBox();
+  const row = async (y) => {
+    await page.mouse.move(r.x + 5, r.y + y);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width - 5, r.y + y);
+    await page.mouse.up();
+  };
+  await row(5);
+  expect((await state()).c.filter((i) => i === 3).length).toBe(29);
+  const pressed = (tool) =>
+    page.getAttribute(`[data-t=${tool}]`, "aria-pressed");
+  await page.keyboard.down("Alt");
+  expect(await pressed("erase")).toBe("true");
+  expect(await pressed("pen")).toBe("false");
+  await row(5);
+  await page.keyboard.up("Alt");
+  expect((await state()).c.every((i) => i === -1)).toBe(true);
+  expect(await pressed("pen")).toBe("true");
+  expect((await state()).tool).toBe("pen");
+  await click("#undo");
+  expect((await state()).c.filter((i) => i === 3).length).toBe(29);
+}, 15000);
+test("Option-click removes a pattern from A4 sheets", async () => {
+  await click("#add");
+  await click("#printMode");
+  await click("[data-copy]");
+  expect((await state()).set.length).toBe(2);
+  const item = page.locator(".it").first();
+  await item.hover();
+  await page.keyboard.down("Alt");
+  await page.waitForSelector(".sheets.alt");
+  await item.click({ modifiers: ["Alt"] });
+  await page.keyboard.up("Alt");
+  expect((await state()).set.length).toBe(1);
+  expect(await page.locator(".sheets.alt").count()).toBe(0);
+  await page.locator(".it").first().click();
+  expect((await state()).set.length).toBe(1);
+}, 15000);
 test("preview an adjustable grid, cancel, then import and undo", async () => {
   const original = await state();
   for (const cancel of [true, false]) {

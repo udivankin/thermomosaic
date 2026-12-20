@@ -58,6 +58,10 @@ export function Sheets({ app }) {
   function begin(e, item) {
     if (e.button !== 0) return;
     e.preventDefault();
+    if (e.altKey) {
+      remove(item.id);
+      return;
+    }
     const el = e.currentTarget,
       r = el.getBoundingClientRect();
     el.focus({ preventScroll: true });
@@ -195,9 +199,13 @@ export function Sheets({ app }) {
           {t(
             "Перетаскивайте схемы между листами. Стрелки сдвигают схему на 1 мм, с Shift — на 5 мм.",
             "Drag patterns between sheets. Arrow keys move a pattern 1 mm, or 5 mm with Shift.",
+          )}{" "}
+          {t(
+            `Чтобы убрать схему, щёлкните по ней с ${app.altName}.`,
+            `${app.altName}-click a pattern to remove it.`,
           )}
         </p>
-        <div id="sheets" className="sheets">
+        <div id="sheets" className={app.alt ? "sheets alt" : "sheets"}>
           {!k ? (
             <p>
               {t(

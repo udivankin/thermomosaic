@@ -184,7 +184,11 @@ export function Editor({ app }) {
   const { s, t, side, setSide, open, update, edit, label, fmt } = app;
   const tools = [
     ["pen", t("Кисть", "Brush") + " (B)"],
-    ["erase", t("Ластик", "Eraser") + " (E)"],
+    [
+      "erase",
+      t("Ластик", "Eraser") +
+        ` (E, ${t("или удерживайте", "or hold")} ${app.altName})`,
+    ],
     ["fill", t("Заливка", "Fill") + " (F)"],
     ["pick", t("Пипетка", "Eyedropper") + " (I)"],
     ["pan", t("Перемещение", "Pan") + " (H)"],
@@ -255,7 +259,7 @@ export function Editor({ app }) {
                   data-t={tool}
                   icon={tool}
                   title={title}
-                  aria-pressed={s.tool === tool}
+                  aria-pressed={app.tool === tool}
                   onClick={() => update({ tool })}
                 />
               ))}

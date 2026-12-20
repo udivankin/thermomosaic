@@ -14,7 +14,7 @@ function fill(c, w, i, value) {
     if (k + w < c.length) stack.push(k + w);
   }
 }
-export function Board({ s, update, snapshot, t }) {
+export function Board({ s, tool: current, update, snapshot, t }) {
   const ref = useRef(),
     drag = useRef(),
     lastZoom = useRef(s.zoom);
@@ -109,7 +109,7 @@ export function Board({ s, update, snapshot, t }) {
     const cv = ref.current,
       wrap = cv.parentElement.parentElement;
     cv.setPointerCapture(e.pointerId);
-    const tool = e.button === 1 ? "pan" : e.button === 2 ? "erase" : s.tool;
+    const tool = e.button === 1 ? "pan" : e.button === 2 ? "erase" : current;
     drag.current = {
       id: e.pointerId,
       tool,
@@ -131,7 +131,7 @@ export function Board({ s, update, snapshot, t }) {
           ref={ref}
           id="cv"
           aria-label={t("Поле термомозаики", "Bead board")}
-          style={{ cursor: s.tool === "pan" ? "grab" : "crosshair" }}
+          style={{ cursor: current === "pan" ? "grab" : "crosshair" }}
           onContextMenu={(e) => e.preventDefault()}
           onPointerDown={start}
           onPointerMove={paint}
