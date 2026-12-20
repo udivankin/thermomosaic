@@ -1,18 +1,19 @@
 import { useRef, useMemo } from "react";
 import { Icon, Button } from "./Icon";
 import { thumbCells } from "./patterns";
-function Thumbnail({ item, percent }) {
+import { CUT } from "./layout";
+function Thumbnail({ item, style }) {
   const src = useMemo(
     () => thumbCells(item.w, item.h, item.c),
     [item.c, item.w, item.h],
   );
-  return <img alt="" src={src} style={{ width: percent + "%" }} />;
+  return <img alt="" src={src} style={style} />;
 }
 const clamp = (x, max) => Math.max(0, Math.min(x, max));
 export function Sheets({ app }) {
   const { s, t, label, translate, fmt, add, changeSheets, load, open, plan } =
     app;
-  const { nPages, area, M, HH, LAB, size, bad } = plan;
+  const { nPages, area, M, HH, LAB, size, labParts, bad } = plan;
   const n = nPages(),
     A = area(s.so),
     k = s.set.length,
@@ -215,15 +216,14 @@ export function Sheets({ app }) {
                   <div
                     className={pg === n ? "paper new" : "paper"}
                     data-pg={pg}
+                    style={{ "--mm": `calc(100cqw / ${A.W})` }}
                   >
                     {pg === n ? (
                       <Icon name="pagePlus" />
                     ) : (
                       <>
                         <div className="hd" style={box(M, M, A.aw, HH)}>
-                          <strong>
-                            {t("Мозаики PYSSLA", "PYSSLA patterns")}
-                          </strong>{" "}
+                          <strong>{t("Схемы мозаик", "Bead patterns")}</strong>{" "}
                           · {items.length} · {fmt(s.pitch)} {t("мм", "mm")}
                           <div className="legend">
                             {counts.map(
@@ -248,7 +248,9 @@ export function Sheets({ app }) {
                           style={box(M, A.H - M - 2, 100 * plan.correction, 1)}
                         />
                         {items.map((item) => {
-                          const { iw, ih } = size(item);
+                          const { iw, ih } = size(item),
+                            [name, dims] = labParts(item),
+                            pct = (v, of) => (v / of) * 100 + "%";
                           return (
                             <div
                               className={bad.has(item.id) ? "it bad" : "it"}
@@ -263,12 +265,31 @@ export function Sheets({ app }) {
                               onPointerCancel={finish}
                               onKeyDown={(e) => keys(e, item)}
                             >
-                              <span style={{ height: (LAB / ih) * 100 + "%" }}>
-                                {label(item)}
+                              <i
+                                className="cut"
+                                style={{
+                                  top: pct(LAB / 2, ih),
+                                  borderRadius: `calc(${CUT.R} * var(--mm))`,
+                                }}
+                              />
+                              <span
+                                style={{
+                                  left: pct(CUT.NX - CUT.NP, iw),
+                                  height: pct(LAB, ih),
+                                  padding: `0 calc(${CUT.NP} * var(--mm))`,
+                                  fontSize: `calc(${CUT.LF} * var(--mm))`,
+                                }}
+                              >
+                                <b>{name}</b>
+                                {dims.replace(" ", "\u00a0")}
                               </span>
                               <Thumbnail
                                 item={item}
-                                percent={((item.w * plan.pitch) / iw) * 100}
+                                style={{
+                                  left: pct(CUT.PAD, iw),
+                                  top: pct(LAB, ih),
+                                  width: pct(item.w * plan.pitch, iw),
+                                }}
                               />
                             </div>
                           );

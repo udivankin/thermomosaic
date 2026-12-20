@@ -43,7 +43,7 @@ afterEach(async () => {
 });
 const click = (selector) => page.locator(selector).first().click();
 const state = () =>
-  page.evaluate(() => JSON.parse(localStorage.getItem("pyssla-mosaic")));
+  page.evaluate(() => JSON.parse(localStorage.getItem("businka-project")));
 test("English and Russian library, custom titles and language persist on mobile", async () => {
   expect(await page.locator("#gal button").count()).toBe(112);
   const title = await page.inputValue("#title");
@@ -96,7 +96,8 @@ test("preview an adjustable grid, cancel, then import and undo", async () => {
     }
     await click("#applyImport");
     await page.waitForFunction(
-      () => JSON.parse(localStorage.getItem("pyssla-mosaic")).name === "tiger",
+      () =>
+        JSON.parse(localStorage.getItem("businka-project")).name === "tiger",
     );
     expect((await state()).w).toBe(21);
     await click("#undo");

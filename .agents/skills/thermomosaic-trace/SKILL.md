@@ -1,6 +1,6 @@
 ---
 name: thermomosaic-trace
-description: Recover accurate, editable PYSSLA bead patterns from reference screenshots, grid charts or photos. Use when tracing new thermomosaic designs, comparing an existing PNG to a reference, or correcting bead placement and color.
+description: Recover accurate, editable fuse bead patterns from reference screenshots, grid charts or photos. Use when tracing new thermomosaic designs, comparing an existing PNG to a reference, or correcting bead placement and color.
 ---
 
 # Trace a bead pattern
@@ -41,7 +41,7 @@ python3 "$skill/scripts/trace.py" "$ref" "$work/reviewed" \
   --rows "$work/draft/rows.txt"
 ```
 
-The color letters follow `index.html` and `patterns/pyssla.gpl` in order.
+The color letters follow `index.html` and `patterns/palette.gpl` in order.
 
 | Code | Color | Code | Color | Code | Color |
 |---|---|---|---|---|---|

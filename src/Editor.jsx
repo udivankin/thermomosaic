@@ -121,7 +121,9 @@ function Inspector({ app }) {
     <aside id="inspector" className={side === "inspector" ? "open" : ""}>
       <div className="row">
         <h2>{t("Палитра", "Palette")}</h2>
-        <small className="push">PYSSLA</small>
+        <small className="push">
+          {palette.length} {t("цветов", "colors")}
+        </small>
         <Button
           className="mobile"
           icon="close"

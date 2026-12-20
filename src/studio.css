@@ -722,6 +722,11 @@ input[type="checkbox"] {
   width: min(420px, 100%);
 }
 .paper {
+  --mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  container-type: inline-size;
+  font-family: var(--mono);
   width: 100%;
   aspect-ratio: 210/297;
   background: #fff;
@@ -760,10 +765,14 @@ input[type="checkbox"] {
   position: absolute;
   cursor: grab;
   touch-action: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  border-radius: 2px;
+  border-radius: calc(1.5 * var(--mm));
+}
+/* The dotted line to cut along; the name sits on its top edge. */
+.it .cut {
+  position: absolute;
+  inset: 0;
+  border: 1px dotted #a3aaa6;
+  pointer-events: none;
 }
 .it:hover {
   outline: 2px solid var(--red);
@@ -778,15 +787,22 @@ input[type="checkbox"] {
   opacity: 0.85;
 }
 .it span {
-  font-size: 8px;
-  line-height: 1.1;
-  color: #333;
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  line-height: 1;
+  color: #8a8f8c;
   white-space: nowrap;
-  overflow: hidden;
-  max-width: 100%;
-  flex: none;
+  pointer-events: none;
+}
+.it span b {
+  font-weight: 600;
+  color: #222;
 }
 .it img {
+  position: absolute;
   display: block;
   height: auto;
   pointer-events: none;

@@ -14,7 +14,7 @@ parser.add_argument("--corners", nargs=8, type=float, required=True,
                     help="x y pairs at corner cell centers, clockwise from upper left")
 parser.add_argument("--samples", nargs="+", help="labeled cells, e.g. .:0,0 R:3,2 W:5,6")
 parser.add_argument("--rows", type=Path, help="reviewed text grid instead of classification")
-parser.add_argument("--palette", type=Path, default=Path("patterns/pyssla.gpl"))
+parser.add_argument("--palette", type=Path, default=Path("patterns/palette.gpl"))
 args = parser.parse_args()
 w, h = args.size
 if not (2 <= w <= 120 and 2 <= h <= 120):
@@ -23,7 +23,7 @@ keys = "WKSRPOYTQNEGLBV"
 colors = [tuple(map(int, row.split()[:3])) for row in args.palette.read_text().splitlines()
           if row.strip() and row.strip()[0].isdigit()]
 if len(colors) != len(keys):
-    parser.error("Expected the editor's 15-color PYSSLA palette")
+    parser.error("Expected the editor's 15-color palette")
 palette = dict(zip(keys, colors))
 source = np.asarray(ImageOps.exif_transpose(Image.open(args.source)).convert("RGB"))
 corners = np.array(args.corners, np.float32).reshape(4, 2)

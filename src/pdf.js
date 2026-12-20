@@ -1,6 +1,6 @@
 import { RGB, lum } from "./patterns";
 import { printPages } from "./print";
-import { layout } from "./layout";
+import { layout, MONO, CUT } from "./layout";
 // Trim only the outer whitespace. A viewer that fits A4 to a 96% printable
 // area can now place this page at 1:1, without scaling the drawing.
 export const compactPage = (s) => s.printerScale === 100 && !s.fullPage;
@@ -19,7 +19,7 @@ export async function download(
     HG,
     area,
     size,
-    labText,
+    labParts,
     nPages,
     layoutSingle,
   } = layout(S, label);
@@ -27,7 +27,9 @@ export async function download(
   const enc = new TextEncoder(),
     PT = 72 / 25.4,
     PPM = 10,
-    FN = "Rubik, Arial, sans-serif",
+    FN = MONO,
+    // Courier advance width, as a fraction of the font size.
+    CW = 0.6,
     f2 = (v) => (Math.round(v * 100) / 100).toString();
   async function deflate(u8) {
     try {
@@ -124,11 +126,19 @@ export async function download(
     if (direct) return { canvas: c, wmm, hmm };
     return { data: await toJpeg(c), w: c.width, h: c.height, wmm, hmm };
   }
-  async function labImg(text, wmm) {
-    const [c, x] = canvasMM(wmm, LAB);
+  // The pattern's name, on white, where it breaks the top of the cut line.
+  async function labImg(it, tw) {
+    const wmm = tw + 2 * CUT.NP,
+      [c, x] = canvasMM(wmm, LAB),
+      [name, dims] = labParts(it),
+      base = (LAB / 2 + CUT.LF * 0.36) * PPM;
     x.fillStyle = "#222";
-    x.font = `500 ${2.6 * PPM}px ${FN}`;
-    x.fillText(text, 0, 3.3 * PPM);
+    x.font = `600 ${CUT.LF * PPM}px ${FN}`;
+    x.fillText(name, CUT.NP * PPM, base);
+    const nw = x.measureText(name).width;
+    x.fillStyle = "#8a8f8c";
+    x.font = `400 ${CUT.LF * PPM}px ${FN}`;
+    x.fillText(dims, CUT.NP * PPM + nw, base);
     if (direct) return { canvas: c, wmm, hmm: LAB };
     return { data: await toJpeg(c), w: c.width, h: c.height, wmm, hmm: LAB };
   }
@@ -168,7 +178,7 @@ export async function download(
             : `${rgbf(RGB[v])} rg ${rgbf(RGB[v], 0.7)} RG 0.4 w ${circ(cx, cy, R)} B\n`;
         if (S.nums) {
           const t = String(v + 1),
-            tw = t.length * 0.556 * fs,
+            tw = t.length * CW * fs,
             lc = lum(v) > 150 ? "0 0 0" : "1 1 1";
           o += `BT /F1 ${f2(fs)} Tf ${lc} rg ${f2(cx - tw / 2)} ${f2(cy - fs * 0.36)} Td (${t}) Tj ET\n`;
         } else o += `1 1 1 rg ${circ(cx, cy, hole)} f\n`;
@@ -192,8 +202,39 @@ export async function download(
       o += `${i % 10 === 0 ? "0.5" : "0.25"} w ${f2(X(M + i * correction))} ${f2(Y(ry))} m ${f2(X(M + i * correction))} ${f2(Y(ry - t))} l S\n`;
     }
     o += `0 0 0 rg BT /F1 7 Tf ${f2(X(end + 2))} ${f2(Y(ry) - 1)} Td (100 mm) Tj ET\n`;
-    o += `0.4 0.4 0.4 rg BT /F1 6 Tf ${f2(X(W - M) - 90)} ${f2(Y(ry) - 1)} Td (PYSSLA ${f2(S.pitch)} mm / bead) Tj ET\n`;
+    o += `0.4 0.4 0.4 rg BT /F1 6 Tf ${f2(X(W - M) - 90)} ${f2(Y(ry) - 1)} Td (${f2(S.pitch)} mm / bead) Tj ET\n`;
     return o;
+  }
+  // A subtle dotted line to cut along, with rounded corners and an opening
+  // in the top edge from g0 to g1 for the name.
+  function cutOps(x, y, w, h, g0, g1, H) {
+    const r = CUT.R,
+      k = 0.5523 * r,
+      R = x + w,
+      B = y + h,
+      path = [
+        ["M", g1, y],
+        ["L", R - r, y],
+        ["C", R - r + k, y, R, y + r - k, R, y + r],
+        ["L", R, B - r],
+        ["C", R, B - r + k, R - r + k, B, R - r, B],
+        ["L", x + r, B],
+        ["C", x + r - k, B, x, B - r + k, x, B - r],
+        ["L", x, y + r],
+        ["C", x, y + r - k, x + r - k, y, x + r, y],
+        ["L", g0, y],
+      ];
+    if (direct)
+      return `<path d="${path.map(([op, ...v]) => op + v.map(f2).join(" ")).join("")}" fill="none" stroke="#a3aaa6" stroke-width=".3" stroke-linecap="round" stroke-dasharray="0 1.2"/>`;
+    const op = { M: "m", L: "l", C: "c" };
+    let o = `q 0.64 0.67 0.65 RG 0.85 w 1 J [0 3.4] 0 d\n`;
+    for (const [c, ...v] of path) {
+      const pts = [];
+      for (let i = 0; i < v.length; i += 2)
+        pts.push(f2(v[i] * PT), f2((H - v[i + 1]) * PT));
+      o += `${pts.join(" ")} ${op[c]}\n`;
+    }
+    return o + "S Q\n";
   }
   async function writePDF(pages) {
     const objs = [],
@@ -201,7 +242,7 @@ export async function download(
       cat = add(null),
       pid = add(null),
       font = add([
-        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>",
       ]),
       kids = [];
     for (const pg of pages) {
@@ -315,7 +356,7 @@ export async function download(
               o += `<text x="${cx / PT}" y="${gy - 0.5}" font-size="1.75" text-anchor="middle">${t}</text>`;
               continue;
             }
-            o += `BT /F1 ${ns} Tf ${f2(cx - (t.length * 0.556 * ns) / 2)} ${f2(Y(gy) + 1.2)} Td (${t}) Tj ET\n`;
+            o += `BT /F1 ${ns} Tf ${f2(cx - (t.length * CW * ns) / 2)} ${f2(Y(gy) + 1.2)} Td (${t}) Tj ET\n`;
           }
         for (let y = r0; y < r1; y++)
           if ((y + 1) % 5 === 0) {
@@ -326,8 +367,8 @@ export async function download(
               continue;
             }
             const space = X(gx - (compact ? L.W * 0.02 : 0));
-            const rowFont = Math.min(ns, (space - 1.5) / (t.length * 0.556));
-            o += `BT /F1 ${f2(rowFont)} Tf ${f2(X(gx) - t.length * 0.556 * rowFont - 1.5)} ${f2(cy - rowFont * 0.36)} Td (${t}) Tj ET\n`;
+            const rowFont = Math.min(ns, (space - 1.5) / (t.length * CW));
+            o += `BT /F1 ${f2(rowFont)} Tf ${f2(X(gx) - t.length * CW * rowFont - 1.5)} ${f2(cy - rowFont * 0.36)} Td (${t}) Tj ET\n`;
           }
         o += rulerOps(L.W, H);
         head.xmm = M;
@@ -347,7 +388,7 @@ export async function download(
       const head = await headImg(
         A.aw,
         HH,
-        t("Мозаики PYSSLA", "PYSSLA patterns"),
+        t("Схемы мозаик", "Bead patterns"),
         `${items.length} ${t("шт.", "pcs")} · ${t("шаг", "pitch")} ${fmt(S.pitch)} ${t("мм", "mm")}`,
         n > 1 ? `${t("Лист", "Sheet")} ${pg + 1} ${t("из", "of")} ${n}` : "",
         legendOf(parts),
@@ -360,11 +401,21 @@ export async function download(
         const s = size(it),
           x = A.ax + it.x,
           y = A.ay + it.y,
-          lab = await labImg(labText(it), s.iw);
-        lab.xmm = x;
+          g0 = x + CUT.NX - CUT.NP,
+          lab = await labImg(it, s.tw);
+        lab.xmm = g0;
         lab.ymm = y;
         imgs.push(lab);
-        o += beadOps(it, 0, it.w, 0, it.h, x, y + LAB, A.H);
+        o += cutOps(
+          x,
+          y + LAB / 2,
+          s.iw,
+          s.ih - LAB / 2,
+          g0,
+          g0 + lab.wmm,
+          A.H,
+        );
+        o += beadOps(it, 0, it.w, 0, it.h, x + CUT.PAD, y + LAB, A.H);
       }
       o += rulerOps(A.W, A.H);
       pages.push({ W: A.W, H: A.H, ops: o, imgs });
@@ -381,10 +432,7 @@ export async function download(
     (group ? t("Лист мозаик", "Pattern sheets") : label(S)).replace(
       /[\\/:*?"<>|]/g,
       "",
-    ) +
-    (compact
-      ? ` — PYSSLA ${t("для A4", "for A4")}.pdf`
-      : ` — PYSSLA A4 ${fmt(S.printerScale)}%.pdf`);
+    ) + (compact ? ` — A4.pdf` : ` — A4 ${fmt(S.printerScale)}%.pdf`);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }

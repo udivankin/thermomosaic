@@ -34,7 +34,7 @@ const englishColors = [
   "Purple",
 ];
 const language =
-  read("pyssla-language") ||
+  read("businka-language") ||
   (navigator.language.startsWith("ru") ? "ru" : "en");
 function initial(patterns) {
   const p = patterns[0];
@@ -190,7 +190,7 @@ function App({ patterns }) {
       "Businka · Fuse bead editor",
     );
     try {
-      localStorage.setItem("pyssla-language", lang);
+      localStorage.setItem("businka-language", lang);
     } catch {
       /* storage unavailable */
     }

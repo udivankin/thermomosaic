@@ -100,8 +100,8 @@ export function setupImporter({ $, RGB, sprite, nearest, t, size, commit }) {
       quad = rect(full());
       chooseRegion(false);
       $("importStatus").textContent = t(
-        "Картинка будет преобразована в цвета PYSSLA.",
-        "The picture will use PYSSLA colors.",
+        "Картинка будет преобразована в цвета палитры.",
+        "The picture will use the palette colors.",
       );
       render();
     } else detect(full());

@@ -1,6 +1,19 @@
-const key = "pyssla-mosaic";
+const key = "businka-project";
+// Earlier versions stored under brand-named keys. Move those values once.
+const legacy = {
+  [key]: "pyssla-mosaic",
+  "businka-language": "pyssla-language",
+};
 export function read(key) {
   try {
+    const old = legacy[key];
+    if (old && localStorage.getItem(key) === null) {
+      const value = localStorage.getItem(old);
+      if (value !== null) {
+        localStorage.setItem(key, value);
+        localStorage.removeItem(old);
+      }
+    }
     return localStorage.getItem(key);
   } catch {
     return null;

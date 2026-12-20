@@ -1,4 +1,10 @@
 import { trimCells } from "./patterns";
+// Print labels use a monospaced face so on-screen and printed widths agree.
+export const MONO =
+  "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+// Each pattern on a sheet sits inside a dotted cut line. Its name breaks the
+// top edge of that line, LF millimetres tall, starting NX from the corner.
+export const CUT = { PAD: 2, LF: 3, NX: 3, NP: 0.8, R: 1.5 };
 export function layout(S, label) {
   // Compensate only physical distances. Keep A4 and the real peg spacing unchanged.
   const correction = 100 / (S.printerScale || 100),
@@ -16,14 +22,25 @@ export function layout(S, label) {
     return { W, H, ax: M, ay, aw: W - 2 * M, ah: H - M - RU - ay };
   }
   const mctx = document.createElement("canvas").getContext("2d");
-  const labText = (it) => `${label(it)} · ${it.w}×${it.h}`;
+  // The name and its size in beads, drawn bold then regular.
+  const labParts = (it) => [label(it), ` ${it.w}×${it.h}`];
   function labW(it) {
-    mctx.font = "500 26px Rubik, Arial, sans-serif";
-    return mctx.measureText(labText(it)).width / 10 + 1;
+    const [name, dims] = labParts(it),
+      px = CUT.LF * 10;
+    mctx.font = `600 ${px}px ${MONO}`;
+    const a = mctx.measureText(name).width;
+    mctx.font = `400 ${px}px ${MONO}`;
+    return (a + mctx.measureText(dims).width) / 10;
   }
   function size(it) {
-    const p = pitch;
-    return { iw: Math.max(it.w * p, labW(it)), ih: LAB + it.h * p };
+    const p = pitch,
+      tw = labW(it),
+      { PAD, NX, NP } = CUT;
+    return {
+      iw: Math.max(it.w * p + 2 * PAD, NX + tw + NP + PAD),
+      ih: LAB + it.h * p + PAD,
+      tw,
+    };
   }
   function rectOf(it) {
     const s = size(it);
@@ -179,7 +196,7 @@ export function layout(S, label) {
     HG,
     area,
     size,
-    labText,
+    labParts,
     nPages,
     compact,
     autoLayout,

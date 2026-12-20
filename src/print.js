@@ -1,3 +1,4 @@
+import { MONO } from "./layout";
 // Print in a separate document so browser UI and editor styles never affect
 // pagination. Each page uses the same millimetre coordinates as the PDF.
 export function printPages(pages) {
@@ -24,7 +25,7 @@ export function printPages(pages) {
       // Only generated numbers and palette constants enter this SVG.
       section.insertAdjacentHTML(
         "beforeend",
-        `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" font-family="Arial,sans-serif">${page.ops}</svg>`,
+        `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" font-family="${MONO}">${page.ops}</svg>`,
       );
       doc.body.append(section);
     }
